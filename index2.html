@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bintou Sim Simakan — Gestion Boutique Abayas</title>
+  <link rel="stylesheet" href="style2.css" />
+</head>
+<body>
+  <!-- ÉCRAN DE VERROUILLAGE PAR CODE -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-tag">ACCÈS SÉCURISÉ</div>
+      <h2>Bintou Sim Simakan</h2>
+      <p id="lock-message" class="hint">Entre ton code pour ouvrir la gestion de la boutique.</p>
+
+      <form id="lock-form" class="lock-form">
+        <input
+          type="password"
+          id="lock-code-input"
+          placeholder="Code d'accès (ex: 1234)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary" id="lock-submit-btn">Déverrouiller</button>
+      </form>
+
+      <p id="lock-error" class="lock-error hidden"></p>
+
+      <div class="lock-actions">
+        <button type="button" class="btn-secondary" id="btn-changer-code">Changer le code</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="mt-20">
+  <button type="button" class="btn-secondary" id="btn-vue-client" style="width:100%;">
+    Ouvrir Vue Cliente seule
+  </button>
+</div>
+      <div class="brand">
+        <div class="brand-tag">BOUTIQUE PRO</div>
+        <h1>Bintou Sim Simakan</h1>
+        <p>Abayas • Dubaï, Turquie, Égypte, Inde</p>
+      </div>
+      
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard">Tableau de Bord</button>
+        <button class="nav-btn" data-tab="import">Voyages & Coût Import</button>
+        <button class="nav-btn" data-tab="stock">Stock Abayas</button>
+        <button class="nav-btn" data-tab="ventes">Ventes & Acomptes</button>
+        <button class="nav-btn" data-tab="documents">Factures & Reçus</button>
+        <button class="nav-btn" data-tab="boutique-client">Boutique en Ligne (Client)</button>
+        <button class="nav-btn" data-tab="livraisons">Commandes & Livraison</button>
+        <button class="nav-btn" data-tab="depenses">Dépenses & Sauvegarde</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <!-- 1. TABLEAU DE BORD -->
+      <section id="tab-dashboard" class="panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Tableau de Bord</h2>
+            <p class="hint">Vue globale de l'activité, des acomptes clients et du bénéfice net.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-cards"></div>
+
+        <div class="card mt-20">
+          <h3>Performance par Pays d'Origine</h3>
+          <div id="stats-pays" class="pays-grid mt-12"></div>
+        </div>
+      </section>
+
+      <!-- 2. VOYAGES & CALCUL COÛT DE REVIENT -->
+      <section id="tab-import" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Voyages & Calculateur de Coût de Revient</h2>
+            <p class="hint">Calcule le coût réel d'une abaya arrivée en Guinée et rattache-la à un voyage.</p>
+          </div>
+        </div>
+
+        <form id="import-form" class="card grid-2">
+          <div class="field">
+            <label>Référence du voyage / arrivage</label>
+            <input type="text" id="imp-voyage" placeholder="Ex: Dubaï - Décembre 2026" required />
+          </div>
+
+          <div class="field">
+            <label>Pays d'origine</label>
+            <select id="imp-pays">
+              <option value="Dubaï">Dubaï</option>
+              <option value="Turquie">Turquie</option>
+              <option value="Égypte">Égypte</option>
+              <option value="Inde">Inde</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Nom / Modèle de l'abaya</label>
+            <input type="text" id="imp-nom" placeholder="Ex: Abaya Dubaï Soie Brodé" required />
+          </div>
+
+          <div class="field">
+            <label>Taille</label>
+            <select id="imp-taille">
+              <option value="50">30</option>
+              <option value="50">34</option>
+              <option value="50">36</option>
+              <option value="50">38</option>
+              <option value="50">40</option>
+              <option value="50">44</option>
+              <option value="52">46</option>
+              <option value="52">48</option>
+              <option value="52">50</option>
+              <option value="52">52</option>
+              <option value="54">54</option>
+              <option value="56">56</option>
+              <option value="58">58</option>
+              <option value="60">60</option>
+              <option value="Standard">Standard</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Quantité achetée (pièces)</label>
+            <input type="number" id="imp-qte" min="1" value="10" required />
+          </div>
+
+          <div class="field">
+            <label>Prix d'achat unitaire (devise étrangère)</label>
+            <input type="number" id="imp-prix-devise" step="0.01" min="0" placeholder="Ex: 85" required />
+          </div>
+
+          <div class="field">
+            <label>Taux de change vers GNF (1 unité = ? GNF)</label>
+            <input type="number" id="imp-taux" step="1" min="1" placeholder="Ex: 2350" required />
+          </div>
+
+          <div class="field">
+            <label>Transport / cargo / douane par pièce (GNF)</label>
+            <input type="number" id="imp-frais" step="100" min="0" value="25000" required />
+          </div>
+
+          <div class="field full">
+            <label>Prix de vente conseillé (GNF)</label>
+            <input type="number" id="imp-vente" step="1000" min="0" placeholder="Ex: 350000" required />
+          </div>
+
+          <div class="full summary-box" id="import-apercu">
+            Coût de revient unitaire estimé : <strong>0 GNF</strong> • Marge unitaire : <strong>0 GNF</strong>
+          </div>
+
+          <div class="full actions">
+            <button type="submit" class="btn-primary">Enregistrer & Ajouter au Stock</button>
+          </div>
+        </form>
+
+        <div class="card mt-20">
+          <h3>Bilan par Voyage</h3>
+          <div id="voyages-bilan" class="list-stack mt-12"></div>
+        </div>
+      </section>
+
+      <!-- 3. STOCK D'ABAYAS -->
+      <section id="tab-stock" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Stock d'Abayas</h2>
+            <p class="hint">Filtre par origine pour suivre ce qui reste en rayon.</p>
+          </div>
+          <select id="filtre-pays">
+            <option value="TOUS">Tous les pays</option>
+            <option value="Dubaï">Dubaï</option>
+            <option value="Turquie">Turquie</option>
+            <option value="Égypte">Égypte</option>
+            <option value="Inde">Inde</option>
+          </select>
+        </div>
+        <div id="stock-liste" class="cards-grid"></div>
+      </section>
+
+      <!-- 4. VENTES & ACOMPTES -->
+      <section id="tab-ventes" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Ventes & Suivi des Acomptes</h2>
+            <p class="hint">Espèces, Orange Money, MTN MoMo et encaissement des soldes clients.</p>
+          </div>
+        </div>
+
+        <form id="vente-form" class="card grid-2">
+          <div class="field">
+            <label>Choisir une abaya en stock</label>
+            <select id="vente-produit" required></select>
+          </div>
+
+          <div class="field">
+            <label>Quantité vendue</label>
+            <input type="number" id="vente-qte" min="1" value="1" required />
+          </div>
+
+          <div class="field">
+            <label>Nom de la cliente</label>
+            <input type="text" id="vente-cliente" placeholder="Ex: Aïssatou Bah" required />
+          </div>
+
+          <div class="field">
+            <label>Mode de paiement</label>
+            <select id="vente-mode">
+              <option value="Espèces (GNF)">Espèces (GNF)</option>
+              <option value="Orange Money">Orange Money</option>
+              <option value="MTN MoMo">MTN MoMo</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Montant encaissé maintenant (GNF)</label>
+            <input type="number" id="vente-paye" min="0" step="1000" required />
+          </div>
+
+          <div class="full actions">
+            <button type="submit" class="btn-primary">Valider la Vente</button>
+          </div>
+        </form>
+
+        <div id="recu-box" class="card mt-20 hidden">
+          <div class="recu-header">
+            <h3>Reçu Client</h3>
+            <div class="recu-actions">
+              <button type="button" class="btn-secondary" id="copier-recu">Copier WhatsApp</button>
+              <button type="button" class="btn-primary" id="imprimer-recu">Imprimer le reçu</button>
+            </div>
+          </div>
+          <div id="recu-imprimable" class="recu-ticket"></div>
+        </div>
+
+        <h3 class="mt-24">Historique des Ventes</h3>
+        <div id="ventes-liste" class="list-stack"></div>
+      </section>
+
+      <!-- 5. FACTURES & REÇUS IMPRIMABLES -->
+      <section id="tab-documents" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Factures & Reçus</h2>
+            <p class="hint">Choisis une vente et le format (Facture ou Reçu) puis lance l'impression.</p>
+          </div>
+        </div>
+
+        <div class="card grid-2">
+          <div class="field">
+            <label>Sélectionner une vente</label>
+            <select id="doc-vente-select"></select>
+          </div>
+
+          <div class="field">
+            <label>Type de document</label>
+            <select id="doc-type">
+              <option value="facture">Facture détaillée</option>
+              <option value="recu">Reçu de paiement</option>
+            </select>
+          </div>
+
+          <div class="full actions-row" style="margin-top: 4px;">
+            <button type="button" class="btn-primary" id="btn-imprimer-doc">Imprimer le document</button>
+            <button type="button" class="btn-secondary" id="btn-copier-doc">Copier le texte</button>
+          </div>
+        </div>
+
+        <div id="doc-apercu-zone" class="card mt-20">
+          <div id="doc-rendu"></div>
+        </div>
+      </section>
+
+      <!-- 6. BOUTIQUE EN LIGNE (ESPACE CLIENT) -->
+      <section id="tab-boutique-client" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Boutique en Ligne — Bintou Sim Simakan</h2>
+            <p class="hint">Choisis ton abaya, dépose sur le Code Marchand et valide ta livraison.</p>
+          </div>
+        </div>
+
+        <form id="commande-client-form" class="card grid-2">
+          <div class="field">
+            <label>Choisir une abaya disponible</label>
+            <select id="cmd-produit" required></select>
+          </div>
+
+          <div class="field">
+            <label>Quantité</label>
+            <input type="number" id="cmd-qte" min="1" value="1" required />
+          </div>
+
+          <div class="field">
+            <label>Votre nom complet</label>
+            <input type="text" id="cmd-nom" placeholder="Ex: Mariama Diallo" required />
+          </div>
+
+          <div class="field">
+            <label>Votre numéro de téléphone (WhatsApp)</label>
+            <input type="tel" id="cmd-tel" placeholder="Ex: 622 00 00 00" required />
+          </div>
+
+          <div class="field">
+            <label>Zone de livraison</label>
+            <select id="cmd-zone">
+              <option value="20000">Conakry Centre (Kaloum, Dixinn, Camayenne) — 20 000 GNF</option>
+              <option value="30000">Conakry Périphérie (Ratoma, Lambanyi, Matoto, Sonfonia) — 30 000 GNF</option>
+              <option value="45000">Coyah / Dubréka — 45 000 GNF</option>
+              <option value="60000">Expédition Intérieur du pays — 60 000 GNF</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Adresse précise / Repère</label>
+            <input type="text" id="cmd-adresse" placeholder="Ex: Kipé, près de la pharmacie..." required />
+          </div>
+
+          <div class="field">
+            <label>Mode de dépôt Code Marchand</label>
+            <select id="cmd-operateur">
+              <option value="Orange Money">Orange Money — Code Marchand</option>
+              <option value="MTN MoMo">MTN MoMo — Code Marchand</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Référence / ID de transaction (reçue par SMS)</label>
+            <input type="text" id="cmd-ref-paiement" placeholder="Ex: MP261212.1530.A98421" required />
+          </div>
+
+          <div class="full summary-box" id="cmd-marchand-box"></div>
+
+          <div class="full actions-row">
+            <button type="submit" class="btn-primary">Valider ma commande & Envoyer sur WhatsApp</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 7. GESTION COMMANDES & LIVRAISON (ESPACE BOUTIQUE) -->
+      <section id="tab-livraisons" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Commandes en Ligne & Livraisons</h2>
+            <p class="hint">Vérifie les dépôts Code Marchand reçus et gère l'expédition aux clientes.</p>
+          </div>
+        </div>
+
+        <div class="card mb-20">
+          <h3>Paramètres Codes Marchands & WhatsApp Boutique</h3>
+          <div class="grid-2 mt-12">
+            <div class="field">
+              <label>Code Marchand Orange Money (Bintou)</label>
+              <input type="text" id="cfg-code-om" placeholder="Ex: 123456" />
+            </div>
+            <div class="field">
+              <label>Code Marchand MTN MoMo (Bintou)</label>
+              <input type="text" id="cfg-code-momo" placeholder="Ex: 654321" />
+            </div>
+            <div class="field full">
+              <label>Numéro WhatsApp de la boutique (format international sans +)</label>
+              <input type="text" id="cfg-whatsapp" placeholder="Ex: 224622000000" />
+            </div>
+            <div class="full">
+              <button type="button" class="btn-secondary" id="btn-save-marchand">Enregistrer les codes marchands</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="commandes-liste" class="list-stack"></div>
+      </section>
+
+      <!-- 8. DÉPENSES BOUTIQUE & SAUVEGARDE -->
+      <section id="tab-depenses" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Dépenses Boutique & Sauvegarde</h2>
+            <p class="hint">Déduis les frais locaux (loyer, transport, électricité) et sauvegarde tes données.</p>
+          </div>
+        </div>
+
+        <form id="depense-form" class="card grid-2">
+          <div class="field">
+            <label>Motif de la dépense</label>
+            <input type="text" id="dep-motif" placeholder="Ex: Loyer boutique / Livraison / Électricité" required />
+          </div>
+
+          <div class="field">
+            <label>Montant (GNF)</label>
+            <input type="number" id="dep-montant" min="100" step="1000" required />
+          </div>
+
+          <div class="full actions">
+            <button type="submit" class="btn-primary">Ajouter la Dépense</button>
+          </div>
+        </form>
+
+        <div id="depenses-liste" class="list-stack mt-16"></div>
+
+        <div class="card mt-24">
+          <h3>Sauvegarde & Sécurité des Données</h3>
+          <p class="hint">Exporte un fichier de sauvegarde pour le garder sur téléphone, clé USB ou ordinateur.</p>
+          <div class="actions-row">
+            <button type="button" class="btn-secondary" id="btn-export">Exporter JSON</button>
+            <label class="btn-secondary file-label">
+              Importer JSON
+              <input type="file" id="input-import" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="app2.js"></script>
+</body>
+</html>
