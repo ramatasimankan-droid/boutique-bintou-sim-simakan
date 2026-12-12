@@ -21,6 +21,10 @@ let state = loadLocalState();
 let dernierRecuTexte = "";
 let modeCreationCode = false;
 
+function isModeClientUrl() {
+  return new URLSearchParams(window.location.search).get("client") === "1";
+}
+
 function loadLocalState() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
@@ -81,7 +85,7 @@ function ecouterFirestoreEnTempsReel() {
       state.depenses = data.depenses || [];
       state.marchand = data.marchand || state.marchand;
       refreshAll();
-    } else {
+    } else if (!isModeClientUrl()) {
       BOUTIQUE_DOC.set({
         stock: state.stock,
         ventes: state.ventes,
@@ -93,15 +97,17 @@ function ecouterFirestoreEnTempsReel() {
     console.error("Erreur écoute boutique:", err);
   });
 
-  COMMANDES_COL.orderBy("createdAt", "desc").onSnapshot((snapshot) => {
-    state.commandes = snapshot.docs.map((d) => ({
-      id: d.id,
-      ...d.data()
-    }));
-    renderCommandes();
-  }, (err) => {
-    console.error("Erreur écoute commandes:", err);
-  });
+  if (!isModeClientUrl()) {
+    COMMANDES_COL.orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+      state.commandes = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data()
+      }));
+      renderCommandes();
+    }, (err) => {
+      console.error("Erreur écoute commandes:", err);
+    });
+  }
 }
 
 function formatGNF(n) {
@@ -112,7 +118,9 @@ function formatGNF(n) {
 // 1. SÉCURITÉ / CODE D'ACCÈS
 // ==========================================
 function initLockScreen() {
-  if (new URLSearchParams(window.location.search).get("client") === "1") {
+  if (isModeClientUrl()) {
+    const screen = document.getElementById("lock-screen");
+    if (screen) screen.style.display = "none";
     return;
   }
 
@@ -718,7 +726,7 @@ document.getElementById("commande-client-form")?.addEventListener("submit", (e) 
 
   const sousTotal = prod.prixVente * qte;
   const total = sousTotal + fraisLivraison;
-  const numCmd = `CMD-${String(state.commandes.length + 1).padStart(4, "0")}`;
+  const numCmd = `CMD-${String(Date.now()).slice(-4)}`;
 
   const commande = {
     numero: numCmd,
@@ -745,10 +753,24 @@ document.getElementById("commande-client-form")?.addEventListener("submit", (e) 
 
   COMMANDES_COL.add(commande)
     .then(() => {
+      const waNum = (state.marchand.whatsapp || "").replace(/\D/g, "");
       e.target.reset();
       document.getElementById("cmd-qte").value = 1;
       updateCommandeApercu();
-      alert(`Commande ${numCmd} envoyée ! Elle apparaît maintenant automatiquement dans Commandes & Livraison.`);
+
+      if (waNum && waNum !== "224620000000") {
+        const msg = encodeURIComponent(
+          `Bonjour Bintou Sim Simakan, je viens de passer la commande ${numCmd}:\n` +
+          `• Cliente : ${nom} (${tel})\n` +
+          `• Article : ${qte}x ${prod.nom} (T.${prod.taille})\n` +
+          `• Livraison : ${zoneLabel} — ${adresse}\n` +
+          `• Dépôt : ${formatGNF(total)} via ${operateur}\n` +
+          `• Réf SMS : ${refPaiement}`
+        );
+        window.open(`https://wa.me/${waNum}?text=${msg}`, "_blank");
+      } else {
+        alert(`Commande ${numCmd} envoyée ! Elle apparaît maintenant dans Commandes & Livraison.`);
+      }
     })
     .catch((err) => {
       console.error("Erreur envoi commande Firestore:", err);
@@ -985,6 +1007,17 @@ document.getElementById("input-import")?.addEventListener("change", (e) => {
 });
 
 function activerVueClienteSeule() {
+  const lockScreen = document.getElementById("lock-screen");
+  const sidebar = document.querySelector(".sidebar");
+  const content = document.querySelector(".content");
+
+  if (lockScreen) lockScreen.style.display = "none";
+  if (sidebar) sidebar.style.display = "none";
+  if (content) {
+    content.style.marginLeft = "0";
+    content.style.width = "100%";
+  }
+
   document.body.classList.add("mode-client-seul");
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
   document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
@@ -993,7 +1026,9 @@ function activerVueClienteSeule() {
   updateCommandeApercu();
 }
 
-document.getElementById("btn-vue-client")?.addEventListener("click", activerVueClienteSeule);
+document.getElementById("btn-vue-client")?.addEventListener("click", () => {
+  window.open("?client=1", "_blank");
+});
 
 function refreshAll() {
   renderDashboard();
@@ -1011,6 +1046,6 @@ refreshAll();
 initLockScreen();
 ecouterFirestoreEnTempsReel();
 
-if (new URLSearchParams(window.location.search).get("client") === "1") {
+if (isModeClientUrl()) {
   activerVueClienteSeule();
 }
